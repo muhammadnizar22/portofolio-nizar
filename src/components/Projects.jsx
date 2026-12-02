@@ -5,10 +5,10 @@ import { FaGithub } from 'react-icons/fa';
 const projectGroups = {
   web: [
     {
-      title: 'Platform E-Commerce',
-      description: 'Aplikasi e-commerce dengan katalog produk, keranjang, dan alur transaksi.',
-      tech: ['React', 'Node.js', 'MongoDB', 'Tailwind'],
-      github: '#',
+      title: 'Small Cake Shop',
+      description: 'Website untuk melakukan transaksi jual beli kue',
+      tech: ['React.js', 'Express.js', 'MySQL', 'Tailwind'],
+      github: 'https://github.com/MNizarrr/Small-Cake-Shop',
       image: '/project-picture/ukel.png',
     },
     {
@@ -28,16 +28,23 @@ const projectGroups = {
     {
       title: 'Website Portfolio',
       description: 'Website portfolio personal dengan React, Tailwind, dan animasi halus.',
-      tech: ['React', 'TailwindCSS', 'Framer Motion'],
-      github: '#',
-      image: '',
+      tech: ['React', 'TailwindCSS'],
+      github: 'https://github.com/MNizarrr/portofolio-nizar',
+      image: '/project-picture/porto.png',
     },
   ],
   mobile: [
     {
-      title: 'Mobile Project 1',
-      description: 'Tempat untuk proyek mobile. Ganti data dan gambar saat screenshot sudah siap.',
+      title: 'Alarm',
+      description: 'Aplikasi alarm',
       tech: ['Flutter', 'Dart'],
+      github: 'https://github.com/MNizarrr/alarm-app',
+      image: '/project-picture/alarm.png',
+    },
+    {
+      title: 'Mobile Project 2',
+      description: 'Layout kartu ini disiapkan untuk screenshot portrait aplikasi mobile.',
+      tech: ['Flutter', 'Firebase'],
       github: '#',
       image: '',
     },
