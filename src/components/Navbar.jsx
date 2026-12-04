@@ -1,61 +1,222 @@
-import { Navbar as FlowbiteNavbar, NavbarBrand, NavbarCollapse, NavbarLink, NavbarToggle } from 'flowbite-react';
-import { Link } from 'react-scroll';
-import { motion } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+
+const menuItems = [
+  { id: "hero", label: "Beranda" },
+  { id: "skills", label: "Keahlian" },
+  { id: "education", label: "Pendidikan" },
+  { id: "certificates", label: "Sertifikat" },
+  { id: "projects", label: "Proyek" },
+  { id: "contact", label: "Kontak" },
+];
 
 const Navbar = () => {
-  const menuItems = [
-    { id: 'hero', label: 'Beranda' },
-    { id: 'skills', label: 'Keahlian' },
-    { id: 'education', label: 'Pendidikan' },
-    { id: 'certificates', label: 'Sertifikat' },
-    { id: 'projects', label: 'Proyek' },
-    { id: 'contact', label: 'Kontak' },
-  ];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeId, setActiveId] = useState("hero");
+  const animationRef = useRef(null);
+  const isAnimatingRef = useRef(false);
+
+  // Deteksi section aktif
+  useEffect(() => {
+    const updateActiveSection = () => {
+      // Jangan ubah menu aktif selama animasi navigasi berlangsung
+      if (isAnimatingRef.current) return;
+
+      const sections = menuItems
+        .map(({ id }) => document.getElementById(id))
+        .filter(Boolean);
+
+      let currentSection = "hero";
+      const activationPoint = window.innerHeight * 0.3;
+
+      sections.forEach((section) => {
+        if (section.getBoundingClientRect().top <= activationPoint) {
+          currentSection = section.id;
+        }
+      });
+
+      setActiveId(currentSection);
+    };
+
+    window.addEventListener("scroll", updateActiveSection, {
+      passive: true,
+    });
+
+    updateActiveSection();
+
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+    };
+  }, []);
+
+  // Hentikan animasi ketika pengguna melakukan scroll manual
+  useEffect(() => {
+    const stopAnimation = () => {
+      if (!isAnimatingRef.current) return;
+
+      cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
+      isAnimatingRef.current = false;
+    };
+
+    window.addEventListener("wheel", stopAnimation, { passive: true });
+    window.addEventListener("touchstart", stopAnimation, { passive: true });
+    window.addEventListener("keydown", stopAnimation);
+
+    return () => {
+      window.removeEventListener("wheel", stopAnimation);
+      window.removeEventListener("touchstart", stopAnimation);
+      window.removeEventListener("keydown", stopAnimation);
+    };
+  }, []);
+
+  // Smooth scroll
+  const scrollToSection = useCallback((id) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+    }
+
+    isAnimatingRef.current = true;
+    setActiveId(id);
+
+    const headerHeight = window.innerWidth <= 680 ? 66 : 76;
+    const startPosition = window.scrollY;
+    const targetPosition =
+      target.getBoundingClientRect().top + window.scrollY - headerHeight;
+
+    const distance = targetPosition - startPosition;
+
+    if (Math.abs(distance) < 2) {
+      isAnimatingRef.current = false;
+      return;
+    }
+
+    const duration = Math.min(1300, Math.max(700, Math.abs(distance) * 0.45));
+
+    const startTime = performance.now();
+
+    const easeInOutQuint = (t) =>
+      t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+
+    const animate = (currentTime) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const easedProgress = easeInOutQuint(progress);
+
+      window.scrollTo(0, startPosition + distance * easedProgress);
+
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(animate);
+      } else {
+        animationRef.current = null;
+        isAnimatingRef.current = false;
+        setActiveId(id);
+      }
+    };
+
+    animationRef.current = requestAnimationFrame(animate);
+  }, []);
+
+  // Cleanup
+  useEffect(() => {
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, []);
+
+  const handleNavigation = (id) => {
+    scrollToSection(id);
+    setMenuOpen(false);
+  };
 
   return (
-    <motion.div
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className="fixed w-full z-50 shadow-2xl backdrop-blur-md"
-      style={{
-        background: 'linear-gradient(135deg, rgba(15,23,42,0.8) 0%, rgba(88,28,135,0.15) 100%)',
-        borderBottom: '1px solid rgba(167,139,250,0.2)'
-      }}
-    >
-      <FlowbiteNavbar fluid rounded={false} className="bg-transparent">
-        <NavbarBrand href="#hero">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 via-violet-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-purple-500/50">
-              <span className="text-xl font-bold text-white">N</span>
-            </div>
-            <span className="self-center whitespace-nowrap text-xl font-bold bg-gradient-to-r from-purple-300 via-violet-300 to-indigo-300 bg-clip-text text-transparent">
-              Portofolio Nizar
-            </span>
-          </div>
-        </NavbarBrand>
-        <div className="flex md:order-2">
-          <NavbarToggle />
-        </div>
-        <NavbarCollapse>
+    <header className="site-header">
+      <nav className="nav-inner" aria-label="Navigasi utama">
+        <button
+          type="button"
+          className="brand-mark"
+          onClick={() => handleNavigation("hero")}
+        >
+          NIZAR<span>.</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-menu-button ${menuOpen ? "is-open" : ""}`}
+          aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <motion.span
+            className="hamburger-line line-top"
+            animate={{
+              y: menuOpen ? 7 : 0,
+              rotate: menuOpen ? 45 : 0,
+            }}
+            transition={{
+              duration: 0.3,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          />
+
+          <motion.span
+            className="hamburger-line line-middle"
+            animate={{
+              opacity: menuOpen ? 0 : 1,
+              scaleX: menuOpen ? 0 : 1,
+            }}
+            transition={{
+              duration: 0.2,
+              ease: "easeInOut",
+            }}
+          />
+
+          <motion.span
+            className="hamburger-line line-bottom"
+            animate={{
+              y: menuOpen ? -7 : 0,
+              rotate: menuOpen ? -45 : 0,
+            }}
+            transition={{
+              duration: 0.3,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          />
+        </button>
+
+        <div className={`nav-links ${menuOpen ? "is-open" : ""}`}>
           {menuItems.map((item) => (
-            <NavbarLink
+            <button
               key={item.id}
-              as={Link}
-              to={item.id}
-              spy={true}
-              smooth={true}
-              offset={-70}
-              duration={500}
-              className="cursor-pointer text-slate-300 hover:text-purple-400 hover:px-3 transition-all duration-300"
+              type="button"
+              className={`nav-link ${activeId === item.id ? "active" : ""}`}
+              onClick={() => handleNavigation(item.id)}
             >
               {item.label}
-            </NavbarLink>
+
+              {activeId === item.id && (
+                <motion.span
+                  layoutId="navbar-indicator"
+                  className="nav-indicator"
+                  transition={{
+                    type: "spring",
+                    stiffness: 220,
+                    damping: 28,
+                    mass: 0.9,
+                  }}
+                />
+              )}
+            </button>
           ))}
-        </NavbarCollapse>
-      </FlowbiteNavbar>
-    </motion.div>
+        </div>
+      </nav>
+    </header>
   );
 };
 
 export default Navbar;
-
